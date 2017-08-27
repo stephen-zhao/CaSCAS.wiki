@@ -1,0 +1,35 @@
+# Scala Code
+- Recommended line length is 80 characters
+- Use 2 spaces per indentation level
+- Explicitly annotate types in all cases unless unreasonable
+    * for val declarations / assigns
+    * for var declarations / assigns
+    * for defs (parameters and return type)
+    * for class constructors
+    * optional if a val/var/def is explicitly initialized to a literal
+- For declarations:
+    * Do not put a space between the identifier and type annotation colon
+    * Do put a space between the colon and the type annotation
+    * Use spaces to separate the `=`
+    * e.g. `val name: String = "Overlord_Prime"`
+- Keep declarations on one line if it fits within the recommended line length.
+    * if a class or function declaration is too long to fit, 
+    * then separate each parameter with a line break and give +1 indent level,
+    * and keep braces and parentheses on the lines preceding and following the parameters,
+    * and keep extensions / mixins on the final line.
+    * if extensions / mixins exceed the recommended line length,
+    * then separate each extension / mixin by a line break and give +1 indent level,
+    * and place the final curly brace on its own line after the last extension / mixin.
+    * e.g.
+      ```
+      case class BuiltInExpr(
+        args: Vector[FormalParameter],
+        onApply: (Context) => Evaluation,
+        ret: TypeIdentifier,
+        onEval: (Context) => Evaluation = Evaluation(this, ContextMutationSet.empty)
+      ) extends Expr {
+      ```
+- When annotating function types, use the shorthand "lambda" instead of the full function type name
+    * e.g.
+    * DO: `callback: (Event, EventArgs) => Boolean`
+    * DO NOT: `callback: Function[(Event, EventArgs), Boolean]`

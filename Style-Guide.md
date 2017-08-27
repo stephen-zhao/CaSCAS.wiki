@@ -1,4 +1,36 @@
 # Scala Code
+
+
+
+## Source File Header
+- Use the following template to make a header at the beginning of every Scala code file in CaSCAS Project (org.cascas_project.cascas)
+```
+//==============================================================================
+// from/cascas/package/path/to/file.scala : CaSCAS Project
+//==============================================================================
+
+package org.cascas_project.cascas.from.cascas.package.path.to
+
+//==============================================================================
+```
+- Imports directly follow this header
+
+
+
+## Sections and Spacing
+- Use the following to delimit sections in code
+```
+//==============================================================================
+```
+- Use 4 empty lines between class / trait definitions
+- If methods within a class are short or do not feature empty lines / extra line breaks,
+    * then use 1 empty line between methods
+- If methods within a class feature empty lines within themselves,
+    * then use 2 empty lines between methods
+
+
+
+## Code Formatting
 - Recommended line length is 80 characters
 - Use 2 spaces per indentation level
 - Explicitly annotate types in all cases unless unreasonable

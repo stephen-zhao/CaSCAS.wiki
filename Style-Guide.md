@@ -1,3 +1,41 @@
+# Directory and Package Structure
+
+
+
+## Directories
+- We are currently following the standard maven directory structure:
+
+```
+CaSCAS/
++-- config/          ;; For config files
+|   '-- cascas.ini   ;; The default config file
++-- lib/             ;; For compiled libraries, currently unused
++-- log/             ;; log files are generated here when cascas is run from the dev environment
++-- src/             ;; Source code files
+|   +-- main/
+|   |   +-- java/    ;; Java source code (package-directory correspondence therein)
+|   |   '-- scala/   ;; Dcala source code (package-directory correspondence therein)
+|   '-- test/
+|       +-- java/    ;; Java test code (package-directory correspondence therein)
+|       '-- scala/   ;; Scala test code (package-directory correspondence therein)
++-- target/          ;; Built binaries and jars from source
+'-- working/         ;; Any private working files (not committed)
+```
+
+## Scala Packages
+
+```
+org.cascas_project.cascas.
++-- lang.                      ;; CaSCAS Language Internal Representation
+|   '-- builtin.               ;; Built-In type and operator definitions
++-- parser.                    ;; The parser component
++-- shared.                    ;; Shared definitions
++-- tokens.                    ;; Where the tokens are located
++-- util.                      ;; Utility functions and definitions
+```
+
+
+
 # Scala Code
 
 

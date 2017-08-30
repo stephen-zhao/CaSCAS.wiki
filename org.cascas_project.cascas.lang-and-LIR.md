@@ -1,0 +1,65 @@
+This package contains all of the elements of the CaSCAS Language Internal Representation (LIR).
+
+The LIR is a set of classes and objects that provide the final internal representation of the structures and behaviours that make up an executable piece of CaSCAS code. After passing through the lexer and parser, a generator will transform the syntax tree, made of ParseNodes, into LIR. This note details the components of LIR and their purposes. 
+
+From a high level, LIR can somewhat be split into two domains: the program structure data, in the form of a LIR tree, and the runtime data, in the form of Contexts. This allows the LIR to dynamically evaluate programmed expressions, which makes it very versatile with respect to manipulations and performing operations on the code itself.
+
+
+# The Object Hierarchy
+
+LIR Objects are how the original code's structure is encoded. They also contain the behaviour definitions for certain operations that may be performed on them.
+
+There are _currently_ three behaviours that must be implemented for all LIR Objects, defined in the root Scala trait Object:
+
+* a type checking method, to produce a Boolean indicating whether the given type and the type of the object match or not, with respect to a Context: 
+  + `checkType(ctx: Context, tpe: TypeIdentifier): Boolean`
+* a type inference method, to produce the type of the object with respect to a Context: 
+  + `inferType(ctx: Context): Option[TypeIdentifier]`
+* an evaluation method, to produce the result of executing the object: 
+  + `eval(ctx: Context): Evaluation`
+
+NOTE: The evaluation of an object may simply result in a simplified object if the values needed to compute a literal-valued result are not yet present.
+
+From Object stem three branches of object kinds: Identifiers, Literals, and Exprs.
+
+The generated LIR tree from the parser looks very similar to the original syntax tree because it needs to store structural information on the original code. From this perspective, LIR Literals are analogous to parsed TerminalNodes, and LIR Exprs are analogous to parsed NonTerminalNodes. Identifiers are a bit quirkier because they directly involve a Context, the other main aspect of LIR. The main difference between the syntax tree and LIR is that LIR provides the semantic functionality on top of the ParseNodes' syntactical functionality.
+
+## Literals
+
+Literals can be thought of as the leaves of the LIR tree. Literals are the structural elements that have terminal type checking, type inference, and evaluation behaviours--as in the concrete implementations of these behaviours for each Literal kind do not make further recursive dispatching calls to these behaviours on other objects.
+
+### RationalNumber
+
+RationalNumber is currently the only somewhat implemented Literal. //TODO
+
+For example, RationalNumber's inferType will unconditionally return "Number".
+
+## Exprs
+
+Exprs can be thought of as the internal nodes of the LIR tree. Type checking, type inference, and evaluation implementations for Exprs involve making recursive dispatching calls to these behaviours in child LIR Objects.
+
+### OperatorExpr
+
+The most fundamental Expr kind is the OperatorExpr. It represents a Operator instance. OperatorExprs store a list of formal parameters (FormalParam) and a body LIR Object. FormalParams are in the form of "Identifier : TypeIdentifier". When a named Operator is defined or a lambda is created, the OperatorExpr is the interal representation.
+
+When an OperatorExpr is evaluated, the body is simplified with respect to the type associations of the formal parameters. For example an OperatorExpr's body might contain a while loop that can be executed to produce an explicit list without needing to know the values of the variables used within it. In this case, the body will be simplified to an explicit list and the Operator would simply perform a variable substitution to create the final list containing Literal values.
+
+NOTE: thus, evaluating an OperatorExpr is NOT the same as applying the Operator that it describes.
+
+OperatorExprs type to specific OperatorType instances, detailed in the Type System section below.
+
+### BuiltInExpr
+
+This Expr envelopes the same idea as an OperatorExpr except that its body is implemented in Scala, within the LIR package. There is a special interface in the works that can be used by developers to implement a BuiltInExpr.
+
+BuiltInExprs also type to specific OperatorType instances, detailed in the Type System section below.
+
+### ApplyExpr
+
+An ApplyExpr represents the application of an OperatorExpr or a BuiltInExpr on a list of actual parameters (also LIR Objects). The evaluation of an ApplyExpr will produce the result of applying the Operator to the parameters. 
+
+ApplyExprs type to the return type of the OperatorType type of the applied Operator.
+
+### WhileExpr
+
+//TODO further sections

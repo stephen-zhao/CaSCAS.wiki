@@ -1,6 +1,6 @@
 # Interpreter
 
-Here is an idea for a more versatile Interpreter format:
+Here is an idea for a more versatile Interpreter format that will allow for things like error handling and backtracing to be more streamlined.
 
 A trait \<\< Interpreter \>\> which contains Interpreter Components to perform tasks at each step of the Interpreter Pipeline.
 
@@ -44,3 +44,8 @@ Here is a list of potential I/O for each component:
 - OutputWriter: ICI - LIR Objects, ICO - character sequence
 
 E.g. InteractiveInterpreter extends Interpreter and can decide to use components with interactive elements that provide user feedback. GraphicalInterpreter extends Interpreter and may use a Java Swing GUI to take in input / write output text.
+
+The above examples show how the user-level I/O can be decoupled from the Interpreter's internal components.
+
+The ICRS and ICS of each component's output can be used by the Interpreter's pipeline logic for decision-making. Instead of the current dodgy system of the Parser calling the Lexer whenever it feels like it needs more input to complete a parse node, a ICRS-ICS combination will lead the Interpreter to decide whether it is safe to move on to translation or to backtrack all the way to the InputReader to collect more input. This allows complete decoupling between the Interpreters' components. A central decision-making process will be able to marshal data between the components and decide when to execute them.
+

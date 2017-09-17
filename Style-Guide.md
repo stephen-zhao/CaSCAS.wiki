@@ -73,7 +73,8 @@ package org.cascas_project.cascas.from.cascas.package.path.to
 
 
 ## Code Formatting
-- Recommended line length is 80 characters
+- *Recommended line length is 80 characters*
+- Maximum allowed line length is 120 characters
 - Use 2 spaces per indentation level
 - Explicitly annotate types in all cases unless unreasonable
     * for val declarations / assigns

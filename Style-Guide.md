@@ -40,6 +40,10 @@ org.cascas_project.cascas.
 
 
 
+A code style configuration for IntelliJ IDEA is in the making. Once it is complete, it will be committed to and provided with the project.
+
+
+
 ## Source File Header
 - Use the following template to make a header at the beginning of every Scala code file in CaSCAS Project (org.cascas_project.cascas)
 ```

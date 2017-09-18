@@ -15,9 +15,10 @@ There are _currently_ four behaviours that must be implemented for all LIRO, def
   + `checkType(ctx: Context, tpe: TypeIdentifier): Boolean`
 * a type inference method, to produce the type of the object with respect to a Context: 
   + `inferType(ctx: Context): Option[TypeIdentifier]`
-* an evaluation method, to produce the result of executing the object: 
+* an evaluation method, to produce the result of executing the object, as well as any changes to the context as a result of reassignments during the evaluation: 
   + `eval(ctx: Context): Evaluation`
 * a to-representation method, to produce a human-readable, intuitive form of the object (like a toString, but not bloated with information, and more useful as a overview of the structure of a LIRO tree)
+  + `toRepr: String`
 
 NOTE: The evaluation of a compound LIRO may simply result in a slightly more simplified LIRO if the values needed to compute a literal-valued result are not yet present. e.g. eval(x + x + 2) => 2*x + 2
 
@@ -31,23 +32,55 @@ Literals can be thought of as the leaves of the LIR tree. Literals are the struc
 
 ### RationalNumber
 
-RationalNumber is currently the only somewhat implemented Literal. //TODO
+RationalNumber is currently the only somewhat implemented Literal. It represents a rational number with an integer numerator, and a non-negative, non-zero denominator.
 
-For example, RationalNumber's inferType will unconditionally return "Number".
+`checkType(ctx: Context, tpe: TypeIdentifier) => if tpe == Number`
+
+`inferType(ctx: Context) => Some(Number)`
+
+`eval(ctx: Context) => a reduced self, no context changes`
+
+`toRepr => numerator/denominator`
 
 ## Exprs
 
-Exprs can be thought of as the internal nodes of the LIR tree. Type checking, type inference, and evaluation implementations for Exprs involve making recursive dispatching calls to these behaviours in child LIR Objects.
+Exprs can be thought of as the internal nodes of the LIR tree. Type checking, type inference, and evaluation implementations for Exprs involve making recursive dispatching calls to these behaviours in child LIROs.
 
 ### OperatorExpr
 
-The most fundamental Expr kind is the OperatorExpr. It represents a Operator instance. OperatorExprs store a list of formal parameters (FormalParam) and a body LIRO. FormalParams are in the form of "Identifier : TypeIdentifier". When a named Operator is defined or a lambda is created, the OperatorExpr is the internal representation.
+The most fundamental Expr kind is the OperatorExpr. An OperatorExpr is the internal representation for named operators (e.g. +, isPolynomial, differentiate) that have a defined body and lambda operators (e.g. lambda(params)(body)). OperatorExprs store a list of formal parameters (FormalParameter) and a body LIRO. FormalParameters are in the form of "Identifier : TypeIdentifier".
 
-When an OperatorExpr is evaluated, the body is simplified with respect to the type associations of the formal parameters. For example an OperatorExpr's body might contain a while loop that can be executed to produce an explicit list without needing to know the values of the variables used within it. In this case, the body will be simplified to an explicit list and the Operator would simply perform a variable substitution to create the final list containing Literal values.
+When an OperatorExpr is evaluated, the body is simplified as much as possible. For example an OperatorExpr's body might contain a while loop that can be executed to produce an explicit list without needing to know the values of the formal parameters that are referenced within it. In this case, the body will be simplified to an explicit list. When the Operator is actually applied, a simple substitution will be done instead of evaluating a while loop.
 
-NOTE: thus, evaluating an OperatorExpr is NOT the same as applying the Operator that it describes.
+NOTE: Evaluating an OperatorExpr is **NOT** the same as applying the Operator that it describes.
 
 OperatorExprs type to specific OperatorType instances, detailed in the Type System section below.
+
+```
+checkType(ctx: Context, tpe: TypeIdentifier) => {
+    tpe is an OperatorType,
+    the tpe.args length matches self's formal parameter list length,
+    each of the tpe.args checkType to the corresponding self's formal parameter,
+    tpe.ret checTypes to self's body's type
+}
+```
+
+```
+inferType(ctx: Context) => {
+    //TODO: is it possible to infer the type of an Operator without explicitly annotating the formal parameters?
+}
+```
+
+```
+eval(ctx: Context) => {
+    let evaldBody = evaluate the body w.r.t. the context + introductions from the formal parameters
+    return simplified OperatorExpr(self.args, evaldBody), keep only reassignments from context delta
+}
+```
+
+```
+toRepr => lambda(args)(body)
+```
 
 ### BuiltInExpr
 

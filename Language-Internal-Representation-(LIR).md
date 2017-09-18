@@ -52,7 +52,7 @@ The most fundamental Expr kind is the OperatorExpr. An OperatorExpr is the inter
 
 When an OperatorExpr is evaluated, the body is simplified as much as possible. For example an OperatorExpr's body might contain a while loop that can be executed to produce an explicit list without needing to know the values of the formal parameters that are referenced within it. In this case, the body will be simplified to an explicit list. When the Operator is actually applied, a simple substitution will be done instead of evaluating a while loop.
 
-NOTE: Evaluating an OperatorExpr is **NOT** the same as applying the Operator that it describes.
+NOTE: Evaluating an OperatorExpr is **NOT** the same as applying the operation that it describes; that is is called Application of the OperatorExpr!
 
 OperatorExprs type to specific OperatorType instances, detailed in the Type System section below.
 
@@ -116,10 +116,15 @@ toRepr => self.name
 
 ### ApplyExpr
 
-An ApplyExpr represents the application of an OperatorExpr or a BuiltInExpr on a list of actual parameters (also LIROs). The evaluation of an ApplyExpr will produce the result of applying the Operator to the parameters. 
+An ApplyExpr represents the application of a LIRO that types to an OperatorType on a list of actual parameters (also LIROs). The evaluation of an ApplyExpr will produce the result of applying the Operator to the parameters. 
 
 ApplyExprs type to the return type of the OperatorType type of the applied Operator.
 
+### ListExpr
+
 ### WhileExpr
 
+### IfExpr
+
+### ForExpr
 //TODO further sections

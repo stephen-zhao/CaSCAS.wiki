@@ -61,7 +61,7 @@ checkType(ctx: Context, tpe: TypeIdentifier) => {
     tpe is an OperatorType,
     the tpe.args length matches self's formal parameter list length,
     each of the tpe.args checkType to the corresponding self's formal parameter,
-    tpe.ret checTypes to self's body's type
+    tpe.ret checkTypes to self's body's type
 }
 ```
 
@@ -84,9 +84,35 @@ toRepr => lambda(args)(body)
 
 ### BuiltInExpr
 
-This Expr envelopes the same idea as an OperatorExpr except that its body is implemented in Scala, within the LIRO package. There is a special interface in the works that can be used by developers to implement a BuiltInExpr.
+This Expr envelopes the same idea as an OperatorExpr except that its body is implemented in Scala, within the builtin package. There is a special interface (BuiltInDefinition) which can be used by developers to facilitate the implementation of a new builtin operator.
 
 BuiltInExprs also type to specific OperatorType instances, detailed in the Type System section below.
+
+```
+checkType(ctx: Context, tpe: TypeIdentifier) => {
+    tpe is an OperatorType,
+    the tpe.args length matches self's formal parameter list length,
+    each of the tpe.args checkType to the corresponding self's formal parameter,
+    tpe.ret checkTypes to self.ret //This is different from OperatorExpr
+}
+```
+
+```
+inferType(ctx: Context) => {
+    Some(OperatorType(self.formalParams, self.ret))
+}
+```
+
+```
+eval(ctx: Context) => {
+    use the passed in onEval function to evaluate this if onEval exists,
+    else just return self because you can't simplify a non-existent body.
+}
+```
+
+```
+toRepr => self.name
+```
 
 ### ApplyExpr
 
